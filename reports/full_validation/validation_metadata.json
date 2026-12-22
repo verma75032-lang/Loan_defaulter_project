@@ -1,0 +1,32 @@
+{
+  "source": "https://www.kaggle.com/datasets/wordsforthewise/lending-club",
+  "sha256": "55c16f75120f897683f02e7aabcf080d0e4a20c4832feb1d592cfa941bd62a2d",
+  "all_rows": 2260701,
+  "resolved_rows": 1345310,
+  "charged_off": 268559,
+  "fully_paid": 1076751,
+  "unparsed_issue_dates": 33,
+  "unparsed_terms": 33,
+  "standardization": {
+    "all_resolved": {
+      "grades": [
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "standardized_36": 0.19917091480887122,
+      "standardized_60": 0.26950023701224696
+    },
+    "seasoned_2013": {
+      "grades": [
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "standardized_36": 0.15016373777193404,
+      "standardized_60": 0.21000388105124193
+    }
+  }
+}

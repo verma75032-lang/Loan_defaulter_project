@@ -1,0 +1,5 @@
+,loan_amnt,loan_amnt,loan_amnt,loan_amnt,int_rate,int_rate,int_rate,int_rate,annual_inc,annual_inc,annual_inc,annual_inc,fico_range_low,fico_range_low,fico_range_low,fico_range_low,fico_range_high,fico_range_high,fico_range_high,fico_range_high
+,count,median,min,max,count,median,min,max,count,median,min,max,count,median,min,max,count,median,min,max
+default,,,,,,,,,,,,,,,,,,,,
+0,1076751,12000.0,500.0,40000.0,1076751,12.23,5.31,30.99,1076751,65000.0,0.0,10999200.0,1076751,690.0,625.0,845.0,1076751,694.0,629.0,850.0
+1,268559,14350.0,900.0,40000.0,268559,15.05,5.31,30.99,268559,60000.0,0.0,9500000.0,268559,680.0,660.0,845.0,268559,684.0,664.0,850.0

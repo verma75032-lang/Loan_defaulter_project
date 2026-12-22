@@ -1,0 +1,48 @@
+{
+  "raw_rows": 1000,
+  "clean_rows": 1000,
+  "duplicate_rows": 0,
+  "duplicate_ids": 0,
+  "whitespace_changes": {
+    "term": 1000
+  },
+  "employment_unknown_to_missing": 59,
+  "date_parse_failures": {
+    "issue_d": 0,
+    "last_pymnt_d": 0
+  },
+  "numeric_parse_failures": {
+    "loan_amnt": 0,
+    "int_rate": 0,
+    "installment": 0,
+    "annual_inc": 0,
+    "fico_range_low": 0,
+    "fico_range_high": 0,
+    "total_pymnt": 0,
+    "total_rec_prncp": 0,
+    "total_rec_int": 0,
+    "recoveries": 0,
+    "collection_recovery_fee": 0
+  },
+  "validation_flags": {
+    "nonpositive_loan_amount": 0,
+    "nonpositive_installment": 0,
+    "negative_income": 0,
+    "rate_outside_0_100": 0,
+    "reversed_fico_range": 0,
+    "fico_outside_300_850": 0,
+    "payment_before_issue": 0,
+    "grade_mismatch": 0
+  },
+  "missing_before": {
+    "last_pymnt_d": 3
+  },
+  "missing_after": {
+    "emp_length": 59,
+    "last_pymnt_d": 3
+  },
+  "outcome_counts": {
+    "0": 803,
+    "1": 197
+  }
+}

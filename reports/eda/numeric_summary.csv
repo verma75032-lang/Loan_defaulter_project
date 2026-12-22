@@ -1,0 +1,5 @@
+,loan_amnt,loan_amnt,loan_amnt,int_rate,int_rate,int_rate,annual_inc,annual_inc,annual_inc,fico_mid,fico_mid,fico_mid
+,median,q25,q75,median,q25,q75,median,q25,q75,median,q25,q75
+default,,,,,,,,,,,,
+0,12000.0,7887.5,20000.0,12.49,9.49,15.58,65000.0,46649.0,90000.0,692.0,677.0,712.0
+1,15000.0,8000.0,21000.0,14.99,12.69,18.92,67000.0,47000.0,91000.0,687.0,672.0,707.0

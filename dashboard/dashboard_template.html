@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loan Default Portfolio Dashboard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4f7;color:#18334a;font:15px/1.5 "Segoe UI",Arial,sans-serif}
+header{background:#102a43;color:white;padding:32px max(24px,calc((100vw - 1320px)/2));}
+header small{color:#5eead4;letter-spacing:.13em;font-weight:700}h1{font-size:clamp(28px,4vw,44px);line-height:1.12;margin:8px 0}header p{margin:0;color:#d6e5ef}
+main{max-width:1368px;margin:auto;padding:24px}.filters,.panel,.metric{background:white;border:1px solid #d6e1e8;border-radius:12px}
+.filters{padding:16px;display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:18px}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#486581;flex:1;min-width:125px}
+select,button{font:inherit;color:#18334a;background:white;border:1px solid #b8cbd7;border-radius:7px;padding:9px 10px;min-height:40px}
+button{cursor:pointer;font-weight:600}button:hover,select:focus{border-color:#167d9a}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.metric{padding:16px 18px}.metric span{font-size:13px;color:#486581;font-weight:600}.metric strong{display:block;font-size:clamp(23px,3vw,34px);color:#102a43;line-height:1.3;font-variant-numeric:tabular-nums}
+.metric.accent{background:#116b80;border-color:#116b80}.metric.accent span,.metric.accent strong{color:white}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{padding:19px;min-width:0}
+h2{font-size:19px;margin:0 0 3px;color:#102a43}.sub{font-size:13px;color:#486581;margin:0 0 15px}
+.barrow{display:grid;grid-template-columns:minmax(68px,1.2fr) minmax(65px,2.5fr) 65px;gap:8px;align-items:center;margin:10px 0;font-size:13px}
+.barlabel{overflow-wrap:anywhere}.bartrack{height:13px;background:#e3edf2;border-radius:3px;overflow:hidden}.barfill{height:100%;background:#167d9a;border-radius:3px}
+.value{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.count{display:block;font-size:11px;color:#627d92;font-weight:400}
+svg{width:100%;height:auto;display:block}.foot{font-size:13px;color:#486581;margin:18px 0 4px}
+.empty{color:#627d92;padding:20px 0}.note{margin-top:16px;padding:16px;background:#e4eef3;border-radius:10px;color:#243b53;font-size:13px}
+a{color:#116b80} @media(max-width:760px){.metrics{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}main{padding:14px}}
+</style>
+</head>
+<body>
+<header><small>LOAN_DEFAULTER_PROJECT</small><h1>Loan default dashboard</h1>
+<p>LendingClub accepted loans · Resolved outcomes · 2007–2018</p></header>
+<main>
+<section class="filters" aria-label="Dashboard filters">
+<label>Cohort<select id="cohort"><option value="all">All resolved</option><option value="seasoned">Issued by 2013</option></select></label>
+<label>Credit grade<select id="grade"><option value="">All grades</option></select></label>
+<label>Loan term<select id="term"><option value="">All terms</option></select></label>
+<label>Issue year<select id="year"><option value="">All years</option></select></label>
+<label>Purpose<select id="purpose"><option value="">All purposes</option></select></label>
+<button id="reset" type="button">Reset filters</button>
+</section>
+<section class="metrics" aria-live="polite">
+<div class="metric"><span>Resolved loans</span><strong id="loans">0</strong></div>
+<div class="metric accent"><span>Charged-off share</span><strong id="share">0%</strong></div>
+<div class="metric"><span>Charged-off loans</span><strong id="charged">0</strong></div>
+<div class="metric"><span>Average loan amount</span><strong id="amount">$0</strong></div>
+</section>
+<section class="grid">
+<article class="panel"><h2>Credit grade</h2><p class="sub">Charged-off share and resolved loan count</p><div id="gradeChart"></div></article>
+<article class="panel"><h2>Loan term</h2><p class="sub">Charged-off share by scheduled duration</p><div id="termChart"></div></article>
+<article class="panel"><h2>Origination year</h2><p class="sub">Share by issue year · Hover over a point for counts</p><div id="yearChart"></div></article>
+<article class="panel"><h2>Loan purpose</h2><p class="sub">Six largest groups by resolved loan count</p><div id="purposeChart"></div></article>
+</section>
+<p class="note"><b>Interpretation.</b> Charged-off share is Charged Off divided by Fully Paid plus Charged Off. Other statuses are excluded. The seasoned cohort uses loans issued by December 2013. Comparisons reflect differences in loan age and borrower mix. Small groups can be unstable.</p>
+<p class="foot">Source: <a href="https://www.kaggle.com/datasets/wordsforthewise/lending-club">LendingClub accepted loans on Kaggle</a> · Descriptive analysis</p>
+</main>
+<script>
+const data = /*DATA_JSON*/;
+const byId = id => document.getElementById(id);
+const fields = ["grade","term","year","purpose"];
+const fmt = n => n.toLocaleString("en-US");
+const pct = n => (n*100).toFixed(1)+"%";
+const nice = s => String(s).replaceAll("_"," ");
+for(const field of fields){
+  const vals=[...new Set(data.map(d=>String(d[field])))].sort((a,b)=>
+    field==="year"||field==="term" ? Number(a)-Number(b) : a.localeCompare(b));
+  for(const v of vals){
+    const o=document.createElement("option");o.value=v;
+    o.textContent=field==="term" ? v+" months" : nice(v);
+    byId(field).appendChild(o);
+  }
+}
+function filtered(){
+  return data.filter(d=>(byId("cohort").value!=="seasoned"||(d.year>0&&d.year<=2013))
+    && fields.every(f=>!byId(f).value||String(d[f])===byId(f).value));
+}
+function group(rows,key){
+  const map=new Map();
+  for(const d of rows){
+    const k=String(d[key]);
+    if(!map.has(k))map.set(k,{key:k,n:0,c:0});
+    const v=map.get(k);v.n+=d.loans;v.c+=d.charged;
+  }
+  return [...map.values()].map(v=>({...v,rate:v.c/v.n}));
+}
+function bars(id,groups,label){
+  const root=byId(id);root.replaceChildren();
+  if(!groups.length){root.textContent="No matching loans.";return;}
+  const max=Math.max(0.5,Math.ceil(Math.max(...groups.map(g=>g.rate))*10)/10);
+  for(const g of groups){
+    const row=document.createElement("div");row.className="barrow";
+    const name=document.createElement("span");name.className="barlabel";name.textContent=label(g.key);
+    const track=document.createElement("div");track.className="bartrack";
+    const bar=document.createElement("div");bar.className="barfill";bar.style.width=(g.rate/max*100)+"%";track.appendChild(bar);
+    const value=document.createElement("span");value.className="value";value.textContent=pct(g.rate);
+    const count=document.createElement("small");count.className="count";count.textContent="n="+fmt(g.n);value.appendChild(count);
+    row.append(name,track,value);root.appendChild(row);
+  }
+  const scale=document.createElement("p");scale.className="sub";scale.textContent="Bar scale 0–"+pct(max);root.appendChild(scale);
+}
+function svgNode(tag,attrs,txt){
+  const n=document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
+  if(txt!==undefined)n.textContent=txt;return n;
+}
+function trend(groups){
+  const root=byId("yearChart");root.replaceChildren();
+  if(!groups.length){root.textContent="No matching loans.";return;}
+  const svg=svgNode("svg",{viewBox:"0 0 560 245",role:"img","aria-label":"Charged-off share by issue year"});
+  const max=Math.max(.1,Math.ceil(Math.max(...groups.map(g=>g.rate))*10)/10);
+  const left=48,right=535,top=12,bottom=207;
+  const x=i=>groups.length===1?(left+right)/2:left+i*(right-left)/(groups.length-1);
+  const y=r=>bottom-r/max*(bottom-top);
+  for(let i=0;i<=4;i++){
+    const r=max*i/4,yy=y(r);
+    svg.appendChild(svgNode("line",{x1:left,y1:yy,x2:right,y2:yy,stroke:"#d6e1e8"}));
+    svg.appendChild(svgNode("text",{x:left-7,y:yy+4,"text-anchor":"end",fill:"#486581","font-size":11},Math.round(r*100)+"%"));
+  }
+  svg.appendChild(svgNode("polyline",{points:groups.map((g,i)=>x(i)+","+y(g.rate)).join(" "),fill:"none",stroke:"#167d9a","stroke-width":2.5}));
+  groups.forEach((g,i)=>{
+    const dot=svgNode("circle",{cx:x(i),cy:y(g.rate),r:4,fill:"#116b80"});
+    dot.appendChild(svgNode("title",{},g.key+": "+pct(g.rate)+", n="+fmt(g.n)));svg.appendChild(dot);
+    if(groups.length<=8||i%2===0||i===groups.length-1)
+      svg.appendChild(svgNode("text",{x:x(i),y:229,"text-anchor":"middle",fill:"#486581","font-size":11},g.key));
+  });
+  root.appendChild(svg);
+}
+function render(){
+  const rows=filtered();
+  const n=rows.reduce((a,d)=>a+d.loans,0),c=rows.reduce((a,d)=>a+d.charged,0);
+  const sum=rows.reduce((a,d)=>a+d.amount_sum,0),an=rows.reduce((a,d)=>a+d.amount_n,0);
+  byId("loans").textContent=fmt(n);byId("charged").textContent=fmt(c);
+  byId("share").textContent=n?pct(c/n):"—";
+  byId("amount").textContent=an?"$"+Math.round(sum/an).toLocaleString("en-US"):"—";
+  bars("gradeChart",group(rows,"grade").sort((a,b)=>a.key.localeCompare(b.key)),x=>x);
+  bars("termChart",group(rows,"term").sort((a,b)=>Number(a.key)-Number(b.key)),x=>x+" months");
+  bars("purposeChart",group(rows,"purpose").sort((a,b)=>b.n-a.n).slice(0,6),nice);
+  trend(group(rows,"year").sort((a,b)=>Number(a.key)-Number(b.key)));
+}
+for(const f of ["cohort",...fields])byId(f).addEventListener("change",render);
+byId("reset").addEventListener("click",()=>{
+  byId("cohort").value="all";for(const f of fields)byId(f).value="";render();
+});
+render();
+</script>
+</body>
+</html>
